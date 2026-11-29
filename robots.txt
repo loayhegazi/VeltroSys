@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://loayhegazi.github.io/VeltroSys/sitemap.xml
