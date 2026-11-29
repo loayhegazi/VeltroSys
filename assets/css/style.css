@@ -1110,3 +1110,8 @@ body:has(.vx-site.vx-dark){background:#04080f}
 .vx-site.vx-dark .vx-section:nth-of-type(2n) > .vx-container { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .vx-site.vx-dark .vx-section.vx-bg-soft, .vx-site.vx-dark .vx-section:nth-of-type(2n) { background: linear-gradient(180deg, #060e1a, #04090f); }
 .vx-site .vx-home-more-out { max-width: 1200px; width: 100%; margin: 24px auto 0; padding: 0 32px; }
+
+
+/* nav state: short underline under the label itself (LTR + RTL) */
+.vx-site .vx-nav a::after{content:none}
+.vx-site .vx-nav a:hover,.vx-site .vx-nav a:focus-visible,.vx-site .vx-nav a[aria-current=page]{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:7px}
