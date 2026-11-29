@@ -877,3 +877,236 @@ body:has(.vx-site.vx-dark){background:#04080f}
 .vx-inc-vis{margin-top:22px;border-radius:18px;overflow:hidden;background:#07111f;max-width:460px}
 .vx-inc-vis .vx-iso{display:block;width:100%;height:auto}
 @media(max-width:800px){.vx-inc-vis{max-width:none;max-height:300px}.vx-inc-vis .vx-iso{max-height:300px;width:auto;margin:0 auto}}
+
+/* ============================================================
+   Design pass (Nov 2026): Linear-inspired refinement.
+   Language taken from the Linear DESIGN.md (near-black canvas,
+   hairline borders, quiet 500-600 type, small radii, subtle
+   hover motion) and re-pointed at the VeltroSys brand:
+   navy + teal stay, Linear's lavender accent does not enter.
+   Appended last so it wins over earlier layers.
+   ============================================================ */
+
+/* ---------- tokens ---------- */
+.vx-site {
+  --vx-radius: 12px;
+  --vx-hairline: rgba(15,23,42,.09);
+  --vx-hairline-dark: rgba(148,197,220,.14);
+}
+
+/* ---------- typography: quieter weights, measured tracking ---------- */
+.vx-site h1, .vx-site h2, .vx-site h3 {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+.vx-site h1 { font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: -0.032em; }
+.vx-site h2 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); }
+.vx-site h3 { font-weight: 600; }
+.vx-site[dir="rtl"] h1,
+.vx-site[dir="rtl"] h2,
+.vx-site[dir="rtl"] h3 { letter-spacing: 0; }
+.vx-hero h1 { font-size: clamp(2.55rem, 4.6vw, 3.9rem); font-weight: 650; letter-spacing: -0.03em; }
+.vx-lead { font-size: 1.12rem; line-height: 1.55; }
+
+/* ---------- buttons: one system, smaller radius, quiet motion ---------- */
+.vx-btn {
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 12px 22px;
+  border-width: 1px;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+}
+.vx-site .vx-btn:hover { transform: translateY(-1px); }
+.vx-site .vx-btn:active { transform: translateY(0); }
+.vx-site .vx-btn-teal { box-shadow: 0 6px 18px rgba(14,116,144,.28); }
+.vx-site .vx-btn-teal:hover { box-shadow: 0 10px 26px rgba(14,116,144,.34); }
+.vx-btn-sm { border-radius: 9px; padding: 9px 16px; }
+
+/* ---------- header: slimmer, hairline ---------- */
+.vx-header-inner { height: 64px; }
+.vx-header { border-bottom-color: var(--vx-hairline); }
+.vx-site.vx-dark .vx-header { border-bottom-color: var(--vx-hairline-dark); }
+.vx-nav a {
+  position: relative;
+  padding-bottom: 3px;
+}
+.vx-nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .2s ease;
+}
+.vx-nav a:hover::after,
+.vx-nav a[aria-current="page"]::after { transform: scaleX(1); }
+.vx-nav a[aria-current="page"] { color: var(--vx-teal); }
+.vx-site.vx-dark .vx-nav a[aria-current="page"] { color: #67e8f9; }
+
+/* ---------- cards: charcoal-panel discipline, hairline, 2px lift ---------- */
+.vx-card {
+  border-radius: var(--vx-radius);
+  border-color: var(--vx-hairline);
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.vx-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(15,23,42,.08);
+}
+.vx-icon { border-radius: 10px; }
+.vx-site.vx-dark .vx-card:hover { box-shadow: 0 12px 32px rgba(0,0,0,.4); }
+
+/* ---------- hero: deeper canvas, finer grid ---------- */
+.vx-hero {
+  background:
+    radial-gradient(900px 480px at 82% -12%, rgba(14,116,144,.32), transparent 62%),
+    radial-gradient(620px 420px at 8% 112%, rgba(8,145,178,.18), transparent 60%),
+    linear-gradient(180deg, #0a1222 0%, var(--vx-navy) 100%);
+}
+.vx-hero-glow { background-size: 32px 32px; opacity: .45; }
+.vx-eyebrow { letter-spacing: .12em; font-weight: 600; }
+
+/* ---------- offer / faq / forms: same radius family ---------- */
+.vx-offer { border-radius: 16px; }
+.vx-faq details { border-radius: 10px; }
+.vx-form { border-radius: var(--vx-radius); box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.vx-form input, .vx-form textarea { border-radius: 8px; border-width: 1px; }
+.vx-brand-card { border-radius: 16px; }
+.vx-finder-choices button { border-radius: 10px; }
+.vx-finder-result { border-radius: var(--vx-radius); }
+.vx-flagship { border-radius: var(--vx-radius); }
+.vx-spotlight { border-radius: 16px; }
+
+/* ---------- footer: hairline top ---------- */
+.vx-footer { border-top: 1px solid rgba(148,163,184,.14); }
+
+/* ---------- selection + focus ---------- */
+.vx-site ::selection { background: rgba(34,211,238,.25); }
+
+/* ============================================================
+   Design pass v2: Linear-based, clearly visible.
+   Bigger type scale, taller hero, more air, alternating canvas
+   (light / tinted / dark band), flat hairline cards, one idea
+   per screen on desktop. Brand colours, logo and copy unchanged.
+   ============================================================ */
+.vx-site { --vx-hairline: rgba(15,23,42,.10); font-size: 18px; line-height: 1.6; }
+.vx-container { max-width: 1200px; padding-inline: 32px; }
+
+/* type scale */
+.vx-site h1 { font-size: clamp(2.8rem, 6.4vw, 5.6rem); line-height: 1.02; letter-spacing: -0.045em; font-weight: 600; }
+.vx-site h2 { font-size: clamp(2.1rem, 4.4vw, 3.6rem); line-height: 1.05; letter-spacing: -0.04em; font-weight: 600; }
+.vx-site h3 { font-size: 1.3rem; letter-spacing: -0.02em; font-weight: 600; }
+.vx-site[dir="rtl"] h1, .vx-site[dir="rtl"] h2, .vx-site[dir="rtl"] h3 { letter-spacing: 0; line-height: 1.2; }
+.vx-hero h1 { font-size: clamp(2.9rem, 6.6vw, 5.8rem); }
+.vx-lead { font-size: 1.28rem; max-width: 36rem; color: #a9b8cc; }
+.vx-eyebrow { font-size: .78rem; letter-spacing: .16em; margin-bottom: 20px; }
+.vx-section-sub { font-size: 1.15rem; }
+
+/* hero: full first screen, open composition */
+.vx-hero { min-height: 780px; display: flex; align-items: center; }
+.vx-hero-inner { width: 100%; padding-top: 112px; padding-bottom: 112px; gap: 72px; }
+@media (min-width: 961px) { .vx-hero-inner { grid-template-columns: 1.15fr .85fr; } }
+.vx-hero-ctas { margin-bottom: 44px; gap: 12px; }
+.vx-hero-points { color: #8da0b8; font-size: .9rem; }
+.vx-spotlight { background: linear-gradient(160deg, rgba(20,38,58,.55), rgba(6,14,26,.7)); border-color: rgba(148,197,220,.16); backdrop-filter: blur(8px); box-shadow: 0 40px 100px rgba(0,0,0,.35), inset 0 1px rgba(255,255,255,.05); }
+
+/* sections: air, rhythm, contrast */
+.vx-section { padding: 136px 0; }
+.vx-section-head { max-width: 760px; margin-bottom: 72px; }
+.vx-bg-soft { background: #f3f7fa; border-block: 1px solid var(--vx-hairline); }
+@media (min-width: 961px) {
+  .vx-section { min-height: 720px; display: flex; flex-direction: column; justify-content: center; }
+  .vx-section > .vx-container { width: 100%; }
+}
+
+/* dark band: Linear-style canvas contrast on selected sections */
+.vx-site:not(.vx-dark) #our-work, .vx-site:not(.vx-dark) #who {
+  --vx-ink: #f4f7fb; --vx-body: #b4c2d3; --vx-muted: #93a5ba; --vx-line: #1f3047;
+  background: radial-gradient(900px 420px at 85% 0%, rgba(14,116,144,.22), transparent 60%), #070d1a;
+  border-block: 0; color: #b4c2d3;
+}
+.vx-site:not(.vx-dark) #our-work h2, .vx-site:not(.vx-dark) #our-work h3,
+.vx-site:not(.vx-dark) #who h2, .vx-site:not(.vx-dark) #who h3 { color: #f4f7fb; }
+.vx-site:not(.vx-dark) #our-work p, .vx-site:not(.vx-dark) #who p,
+.vx-site:not(.vx-dark) #our-work li, .vx-site:not(.vx-dark) #who li { color: #b4c2d3; }
+.vx-site:not(.vx-dark) #our-work .vx-eyebrow, .vx-site:not(.vx-dark) #who .vx-eyebrow { color: #67e8f9; }
+.vx-site:not(.vx-dark) #our-work .vx-card, .vx-site:not(.vx-dark) #who .vx-card {
+  background: #0d1a2d; border-color: #1f3047; box-shadow: none; color: #b4c2d3;
+}
+.vx-site:not(.vx-dark) #our-work .vx-card:hover, .vx-site:not(.vx-dark) #who .vx-card:hover { border-color: #2f6f84; box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+.vx-site:not(.vx-dark) #our-work a:not(.vx-btn), .vx-site:not(.vx-dark) #who a:not(.vx-btn) { color: #67e8f9; }
+
+/* cards: flat, hairline, teal edge on hover */
+.vx-grid { gap: 20px; }
+.vx-card { padding: 36px 32px; box-shadow: none; border-color: var(--vx-hairline); background: #fff; }
+.vx-card:hover { transform: translateY(-2px); border-color: #7cc3d4; box-shadow: 0 18px 44px rgba(14,116,144,.10); }
+.vx-icon { width: 48px; height: 48px; border-radius: 10px; background: transparent; border: 1px solid #cde5ec; }
+.vx-step-num { background: transparent; color: var(--vx-teal); border: 1px solid #bfe0e8; font-weight: 600; }
+.vx-offer { padding: 80px 72px; border-radius: 20px; }
+.vx-offer h2 { font-size: clamp(2rem, 4vw, 3.1rem); }
+
+/* buttons: Linear proportions */
+.vx-btn { padding: 14px 26px; font-size: .98rem; border-radius: 10px; }
+.vx-btn-sm { padding: 10px 18px; }
+
+/* header: floating hairline bar */
+.vx-header { background: rgba(255,255,255,.82); }
+.vx-header-inner { height: 68px; }
+.vx-nav a { font-weight: 500; font-size: .93rem; }
+
+/* footer */
+.vx-footer { padding-top: 96px; }
+
+/* mobile: keep the scale, drop forced heights */
+@media (max-width: 960px) {
+  .vx-hero { min-height: 0; }
+  .vx-hero-inner { padding-top: 72px; padding-bottom: 72px; gap: 44px; grid-template-columns: 1fr; }
+  .vx-section { padding: 88px 0; }
+  .vx-section-head { margin-bottom: 44px; }
+  .vx-container { padding-inline: 22px; }
+  .vx-offer { padding: 44px 28px; }
+}
+@media (max-width: 760px) {
+  .vx-site { font-size: 17px; }
+  .vx-hero h1 { font-size: clamp(2.7rem, 12vw, 3.6rem); }
+  .vx-site h2 { font-size: clamp(2rem, 9vw, 2.6rem); }
+}
+/* v2 fix: hero title fits three lines, hero fits the first screen */
+.vx-hero h1 { font-size: clamp(2.8rem, 5.2vw, 4.6rem); }
+@media (min-width: 961px) { .vx-hero-inner { padding-top: 88px; padding-bottom: 88px; grid-template-columns: 1.2fr .8fr; gap: 56px; } }
+@media (max-width: 760px) { .vx-hero h1 { font-size: clamp(2.6rem, 11.5vw, 3.4rem); } }
+
+/* v2: flatten the floating boxes into full-width bands (Linear-style canvas rhythm) */
+.vx-site .vx-section > .vx-container {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  padding: 0 32px; max-width: 1200px;
+}
+.vx-site .vx-section > .vx-container-narrow { max-width: 960px; }
+.vx-site .vx-section { background: transparent; border: 0; border-top: 1px solid rgba(148,197,220,.10); padding: 128px 0; }
+.vx-site .vx-section.vx-bg-soft,
+.vx-site .vx-section:nth-of-type(2n) { background: linear-gradient(180deg, #0a1628, #08111f); border-block: 1px solid rgba(148,197,220,.12); }
+.vx-site .vx-section h2 { color: #f4f8fc; }
+.vx-site .vx-section-head { margin-bottom: 64px; }
+.vx-site .vx-section-sub { color: #9fb2c6; max-width: 38rem; }
+.vx-site .vx-eyebrow { color: #67e8f9; }
+.vx-site .vx-hero + .vx-section { border-top: 0; }
+.vx-site .vx-offer { border-radius: 20px; }
+@media (max-width: 960px) {
+  .vx-site .vx-section { padding: 80px 0; }
+  .vx-site .vx-section > .vx-container { padding: 0 22px; }
+}
+@media (max-width: 600px) {
+  .vx-site .vx-section { padding: 72px 0; }
+  .vx-site .vx-section > .vx-container { padding: 0 20px; border-radius: 0; }
+  .vx-site .vx-section h2 { font-size: clamp(2rem, 9vw, 2.5rem); line-height: 1.12; }
+}
+.vx-site .vx-section:nth-of-type(2n) > .vx-container,
+.vx-site.vx-dark .vx-section > .vx-container,
+.vx-site.vx-dark .vx-section:nth-of-type(2n) > .vx-container { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.vx-site.vx-dark .vx-section.vx-bg-soft, .vx-site.vx-dark .vx-section:nth-of-type(2n) { background: linear-gradient(180deg, #060e1a, #04090f); }
+.vx-site .vx-home-more-out { max-width: 1200px; width: 100%; margin: 24px auto 0; padding: 0 32px; }
