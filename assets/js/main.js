@@ -163,6 +163,7 @@ ar:[
 {title:'البنية التحتية',tag:'03 / الاتصال',desc:'الأنظمة المتصلة خلف بيئة العمل.',chips:['شبكات','أمن سيبراني','أجهزة','CCTV','VoIP'],need:'اكتشف الشبكات والأمن السيبراني والأجهزة وCCTV وVoIP.'},
 {title:'التطوير والاستشارات',tag:'04 / البناء',desc:'من السؤال التالي إلى تطبيق مخصص.',chips:['استشارات','ERP','تطبيقات مخصصة'],need:'اكتشف الاستشارات وأنظمة ERP والتطبيقات المخصصة لمشروعك القادم.'}
 ]};
+var firstSlideRender=true;
 function renderSlide(){
 var s=data[lang()][currentSlide];
 document.getElementById('vxSlideTag').textContent=s.tag;
@@ -172,6 +173,9 @@ var chips=document.getElementById('vxSlideChips');chips.replaceChildren();
 s.chips.forEach(function(t){var el=document.createElement('span');el.textContent=t;chips.appendChild(el);});
 document.querySelectorAll('[data-slide]').forEach(function(el){var yes=+el.dataset.slide===currentSlide;el.classList.toggle('vx-active',yes);el.setAttribute('aria-pressed',yes);});
 root.setAttribute('data-service',currentSlide);
+var box=document.getElementById('vxSlideContent');
+if(box&&!reduced&&!firstSlideRender){box.classList.remove('vx-swap-in');void box.offsetWidth;box.classList.add('vx-swap-in');}
+firstSlideRender=false;
 }
 function renderNeed(){var n=data[lang()][currentNeed];document.getElementById('vxFindTitle').textContent=n.title;document.getElementById('vxFindDesc').textContent=n.need;document.querySelectorAll('[data-need]').forEach(function(b){var yes=+b.dataset.need===currentNeed;b.classList.toggle('vx-selected',yes);b.setAttribute('aria-pressed',yes);});}
 function setMotion(){root.classList.toggle('vx-motion-paused',paused);['vxMotion','vxMotionFooter'].forEach(function(id){var b=document.getElementById(id);b.setAttribute('aria-pressed',paused);b.textContent=lang()==='ar'?(paused?'تشغيل الحركة':'إيقاف الحركة'):(paused?'Resume motion':'Pause motion');});}
@@ -200,5 +204,111 @@ renderSlide();renderNeed();setMotion();
     objects.forEach(function(o){var cube=document.createElement('div');cube.className='vx-depth-object';cube.style.cssText='--x:'+o[0]+';--y:'+o[1]+';--size:'+o[2]+'px;--half:'+(o[2]/2)+'px;--speed:'+o[3]+'s;--alpha:'+o[4];for(var i=0;i<6;i++){var face=document.createElement('span');face.className='vx-depth-face';cube.appendChild(face);}scene.appendChild(cube);});
     for(var j=0;j<15;j++){var star=document.createElement('span');star.className='vx-space-star';star.style.cssText='--x:'+((j*37+9)%97)+'%;--y:'+((j*23+13)%91)+'%;--delay:-'+(j%8)+'s';scene.appendChild(star);}
     hero.prepend(scene);
+  });
+})();
+
+/* Motion polish (test build): stagger for sibling reveals, pause off-screen loops. */
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // stagger: each reveal after the first sibling starts a beat later
+  if (!reduced) {
+    document.querySelectorAll(".vx-reveal").forEach(function (el) {
+      var i = 0, s = el.previousElementSibling;
+      while (s) {
+        if (s.classList && s.classList.contains("vx-reveal")) i++;
+        s = s.previousElementSibling;
+      }
+      if (i) el.style.setProperty("--vx-d", Math.min(i, 4) * 70 + "ms");
+    });
+  }
+
+  // pause looping decor while it is off-screen
+  var loops = document.querySelectorAll(".vx-space, .vx-orbit, .vx-aurora, .vx-circuit, .vx-iso, .vx-office-wire");
+  if ("IntersectionObserver" in window && loops.length) {
+    var lo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        e.target.classList.toggle("vx-offscreen", !e.isIntersecting);
+      });
+    }, { rootMargin: "100px" });
+    loops.forEach(function (el) { lo.observe(el); });
+  }
+})();
+
+/* Motion polish v2: page fade between pages, scroll progress line. */
+(function () {
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var site = document.querySelector(".vx-site");
+  if (!site) return;
+
+  // scroll progress
+  if (!reduced) {
+    var bar = document.createElement("div");
+    bar.className = "vx-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+    var ticking = false;
+    function paint() {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+      bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      ticking = false;
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(paint); }
+    }, { passive: true });
+    window.addEventListener("resize", paint, { passive: true });
+    paint();
+  }
+
+  // fade out on same-origin page links (the cross-document view transition is a bonus)
+  if (!reduced) {
+    document.addEventListener("click", function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      var a = e.target.closest ? e.target.closest("a[href]") : null;
+      if (!a) return;
+      var href = a.getAttribute("href");
+      if (!href || href.charAt(0) === "#" || a.target === "_blank" || a.hasAttribute("download")) return;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (!/\.html$|\/$/.test(url.pathname)) return;
+      if (url.pathname === location.pathname && url.hash) return;
+      e.preventDefault();
+      site.classList.add("vx-leaving");
+      setTimeout(function () { location.href = a.href; }, 150);
+    });
+  }
+})();
+
+/* Motion polish v2: FAQ opens with a height tween (works in every browser). */
+(function () {
+  "use strict";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".vx-faq details").forEach(function (d) {
+    var s = d.querySelector("summary");
+    var body = d.querySelector("p");
+    if (!s || !body) return;
+    s.addEventListener("click", function (e) {
+      e.preventDefault();
+      var easing = "cubic-bezier(.22,1,.36,1)";
+      if (d.open) {
+        var h = body.getBoundingClientRect().height;
+        var out = body.animate(
+          [{ height: h + "px", opacity: 1, overflow: "hidden" }, { height: "0px", opacity: 0, overflow: "hidden" }],
+          { duration: 180, easing: "ease" }
+        );
+        out.onfinish = function () { d.open = false; out.cancel(); };
+      } else {
+        d.open = true;
+        var hh = body.getBoundingClientRect().height;
+        body.animate(
+          [{ height: "0px", opacity: 0, overflow: "hidden" }, { height: hh + "px", opacity: 1, overflow: "hidden" }],
+          { duration: 260, easing: easing }
+        ).onfinish = function () { body.style.height = ""; };
+      }
+    });
   });
 })();
