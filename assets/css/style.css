@@ -1115,3 +1115,125 @@ body:has(.vx-site.vx-dark){background:#04080f}
 /* nav state: short underline under the label itself (LTR + RTL) */
 .vx-site .vx-nav a::after{content:none}
 .vx-site .vx-nav a:hover,.vx-site .vx-nav a:focus-visible,.vx-site .vx-nav a[aria-current=page]{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:7px}
+
+/* ============================================================
+   MOTION POLISH (test build, 30 Nov 2026)
+   Review block: everything here is additive and reversible.
+   1 page-to-page transitions  2 off-screen loop pausing
+   3 hover on touch            4 press feedback
+   5 slider swap + dot        6 reveal curve + stagger
+   7 FAQ accordion
+   ============================================================ */
+
+/* 1. cross-page transitions (same-origin MPA, silently ignored elsewhere) */
+@view-transition { navigation: auto; }
+@keyframes vx-page-out { to { opacity: 0; } }
+@keyframes vx-page-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: vx-page-out .18s ease both; }
+  ::view-transition-new(root) { animation: vx-page-in .26s cubic-bezier(.22,1,.36,1) both; }
+}
+
+/* 2. pause looping decor when it is off-screen */
+.vx-offscreen, .vx-offscreen * { animation-play-state: paused !important; }
+.vx-site .vx-iso { will-change: auto; }
+
+/* 3. no hover-lift stuck on after a tap */
+@media (hover: none) {
+  .vx-site .vx-btn:hover,
+  .vx-site .vx-card:hover,
+  .vx-site .vx-product:hover,
+  .vx-site .vx-show-card:hover,
+  .vx-site .vx-who:hover,
+  .vx-site .vx-proj:hover { transform: none; }
+}
+
+/* 4. press feedback on tap targets */
+.vx-site button, .vx-site .vx-btn, .vx-site [role="button"] { touch-action: manipulation; }
+.vx-site .vx-btn:active,
+.vx-site button:active {
+  transform: scale(.97);
+  transition-duration: 90ms;
+}
+
+/* 5. slider: content enters, dot grows on the compositor */
+@keyframes vx-swap-in { from { opacity: .35; transform: translateY(5px); filter: blur(2px); } }
+.vx-slide-content.vx-swap-in { animation: vx-swap-in .18s cubic-bezier(.22,1,.36,1) both; }
+.vx-slide-dots button:after { transition: transform .2s cubic-bezier(.22,1,.36,1); }
+.vx-slide-dots button.vx-active:after { width: 7px; transform: translate(-50%,-50%) scaleX(3.14); }
+
+/* 6. reveal: one curve, small stagger, gentler reduced motion */
+.vx-js .vx-reveal {
+  transition: opacity .42s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.22,1,.36,1);
+  transition-delay: var(--vx-d, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-site *, .vx-site *::before, .vx-site *::after {
+    transition-property: color, background-color, border-color, box-shadow, opacity !important;
+  }
+  .vx-js .vx-reveal { transition: none; }
+}
+
+/* 7. FAQ opens instead of snapping */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  .vx-site details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: block-size .22s cubic-bezier(.22,1,.36,1), opacity .18s ease,
+                content-visibility .22s allow-discrete;
+  }
+  .vx-site details[open]::details-content { block-size: auto; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .vx-site details::details-content { transition: none; }
+  }
+}
+
+/* ============================================================
+   MOTION POLISH v2 (30 Nov, visible pass)
+   Amplitudes raised so the change is perceptible on a phone.
+   ============================================================ */
+
+/* reveal: more travel, a soft focus-in, clearer stagger */
+.vx-js .vx-reveal {
+  transform: translateY(30px);
+  filter: blur(5px);
+  transition: opacity .5s cubic-bezier(.22,1,.36,1), transform .5s cubic-bezier(.22,1,.36,1), filter .5s cubic-bezier(.22,1,.36,1);
+  transition-delay: var(--vx-d, 0ms);
+}
+.vx-js .vx-reveal.vx-in { filter: none; }
+
+/* page fade fallback: works in every browser, VT handles the rest */
+.vx-site { transition: opacity .16s ease; }
+.vx-site.vx-leaving { opacity: 0; }
+
+/* slider: readable swap */
+.vx-slide-content.vx-swap-in { animation: vx-swap-in-v2 .26s cubic-bezier(.22,1,.36,1) both; }
+@keyframes vx-swap-in-v2 {
+  from { opacity: 0; transform: translateX(14px); filter: blur(4px); }
+}
+
+/* press: a real dip */
+.vx-site .vx-btn:active,
+.vx-site button:active {
+  transform: scale(.96);
+  transition-duration: 120ms;
+}
+
+/* scroll progress */
+.vx-progress {
+  position: fixed; inset-inline: 0; top: 0; height: 3px; z-index: 999;
+  background: linear-gradient(90deg, #22d3ee, #0e7490);
+  transform-origin: 0 50%; transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* accordion: animated in JS (see main.js), native open state kept */
+.vx-faq details > p { will-change: height; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-js .vx-reveal { transform: none; filter: none; transition: none; }
+  .vx-slide-content.vx-swap-in { animation: none; }
+  .vx-site { transition: none; }
+}
