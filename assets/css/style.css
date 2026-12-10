@@ -1237,3 +1237,9 @@ body:has(.vx-site.vx-dark){background:#04080f}
   .vx-slide-content.vx-swap-in { animation: none; }
   .vx-site { transition: none; }
 }
+
+/* dual contact emails: general + sales */
+.vx-site .vx-email-links { display: flex; flex-direction: column; margin: 24px 0; }
+.vx-site .vx-email-links .vx-email-link { margin: 0; }
+.vx-site .vx-email-links .vx-email-link + .vx-email-link { margin-top: 10px; }
+.vx-site .vx-footer-email + .vx-footer-email { margin-top: -4px; }
